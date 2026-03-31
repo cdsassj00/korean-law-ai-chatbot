@@ -114,6 +114,7 @@ http://localhost:3002
 │   ├── src/
 │   │   ├── index.js       # Express 서버 + 프론트엔드 서빙
 │   │   ├── claude-agent.js # Claude API 에이전틱 루프
+│   │   ├── ollama-agent.js # Ollama 로컬 모델 에이전틱 루프
 │   │   ├── mcp-client.js  # MCP 서버 JSON-RPC 클라이언트
 │   │   └── conversation.js # 대화 히스토리 관리
 │   ├── .env.example       # API 키 설정 템플릿
@@ -134,6 +135,51 @@ http://localhost:3002
 
 ---
 
+## 로컬 모델로 실행 (Ollama)
+
+Anthropic API 없이 로컬 PC에서 AI 모델을 돌려서 사용할 수 있습니다. 외부 API 호출이 법제처뿐이므로, 공공 내부망에서도 활용 가능합니다.
+
+### 1. Ollama 설치
+```bash
+# https://ollama.com 에서 다운로드 설치 후
+ollama pull qwen2.5:7b    # 추천 (4.4GB, tool use 지원)
+```
+
+### 2. agent/.env 설정
+```
+AI_MODE=ollama
+OLLAMA_MODEL=qwen2.5:7b
+OLLAMA_URL=http://localhost:11434
+MCP_API_KEY=본인OC값
+```
+
+### 3. 실행
+```bash
+# 터미널 1: Ollama 실행 (이미 실행 중이면 생략)
+ollama serve
+
+# 터미널 2: MCP 서버
+cd server2
+LAW_OC=본인OC값 node build/index.js --mode http --port 8096
+
+# 터미널 3: 에이전트+챗봇
+cd agent
+node src/index.js
+```
+
+### 추천 로컬 모델
+
+| 모델 | 크기 | tool use | 추천도 |
+|------|------|----------|--------|
+| qwen2.5:7b | 4.4GB | 공식 지원 | 추천 |
+| llama3.1:8b | 4.7GB | 공식 지원 | 추천 |
+| qwen2.5:14b | 8.8GB | 공식 지원 | GPU 16GB 이상 |
+| gemma3:4b | 3.3GB | 제한적 | 가벼움, 정확도 낮음 |
+
+> 참고: 로컬 모델은 도구 64개를 다 넣으면 혼란스러워하므로, 자동으로 핵심 6개 도구만 사용합니다. Claude보다 도구 선택 정확도가 낮을 수 있습니다.
+
+---
+
 ## 비용
 
 | 항목 | 비용 |
@@ -141,6 +187,7 @@ http://localhost:3002
 | MCP 서버 (오픈소스) | 무료 |
 | 법제처 API (OC값) | 무료 |
 | Claude Haiku 4.5 | 1회 질문당 약 30~50원 |
+| Ollama 로컬 모델 | 무료 (전기세만) |
 | 서버 (로컬 실행) | 무료 |
 
 ---

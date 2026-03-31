@@ -28,6 +28,7 @@ import express from 'express';
 import cors from 'cors';
 import { McpClient, convertToolsForClaude } from './mcp-client.js';
 import { ClaudeAgent } from './claude-agent.js';
+import { OllamaAgent } from './ollama-agent.js';
 import { getOrCreateConversation, addMessage, getMessages } from './conversation.js';
 
 const PORT = process.env.PORT || 3002;
@@ -35,8 +36,14 @@ const MCP_URL = process.env.MCP_SERVER_URL || 'http://localhost:8096';
 const MCP_KEY = process.env.MCP_API_KEY || 'cdsa';
 const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY;
 
-if (!ANTHROPIC_KEY || ANTHROPIC_KEY === 'your_anthropic_api_key_here') {
+// AI 모델 설정: "claude" 또는 "ollama"
+const AI_MODE = process.env.AI_MODE || 'claude';
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen2.5:7b';
+const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434';
+
+if (AI_MODE === 'claude' && (!ANTHROPIC_KEY || ANTHROPIC_KEY.includes('여기에'))) {
   console.error('ANTHROPIC_API_KEY가 설정되지 않았습니다. agent/.env 파일을 확인하세요.');
+  console.error('또는 AI_MODE=ollama 로 로컬 모델을 사용하세요.');
   process.exit(1);
 }
 
@@ -101,8 +108,10 @@ app.post('/chat', async (req, res) => {
     // conversationId 전송
     res.write(`event: start\ndata: ${JSON.stringify({ conversationId: conv.id })}\n\n`);
 
-    // Claude 에이전틱 루프 실행
-    const agent = new ClaudeAgent(ANTHROPIC_KEY, mcpClient, claudeTools);
+    // 에이전틱 루프 실행 (Claude 또는 Ollama)
+    const agent = AI_MODE === 'ollama'
+      ? new OllamaAgent(mcpClient, claudeTools, { model: OLLAMA_MODEL, ollamaUrl: OLLAMA_URL })
+      : new ClaudeAgent(ANTHROPIC_KEY, mcpClient, claudeTools);
     let fullText = '';
 
     for await (const event of agent.chat(messages)) {
@@ -128,6 +137,7 @@ app.post('/chat', async (req, res) => {
 // 서버 시작
 async function main() {
   console.log('[Agent] 법령정보 AI 챗봇 에이전트 서버 시작...');
+  console.log(`[Agent] AI 모드: ${AI_MODE === 'ollama' ? `Ollama (${OLLAMA_MODEL})` : 'Claude Haiku 4.5'}`);
 
   try {
     await initMcp();
