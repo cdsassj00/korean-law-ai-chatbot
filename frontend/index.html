@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>법령정보 AI 챗봇</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- 사이드바 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">&#9878;</span>
+                    <h1>법령정보</h1>
+                </div>
+                <p class="subtitle">AI 법령 어시스턴트</p>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>빠른 검색</h3>
+                <button class="quick-btn" data-type="law" data-query="민법">민법</button>
+                <button class="quick-btn" data-type="law" data-query="형법">형법</button>
+                <button class="quick-btn" data-type="law" data-query="상법">상법</button>
+                <button class="quick-btn" data-type="law" data-query="근로기준법">근로기준법</button>
+                <button class="quick-btn" data-type="precedent" data-query="손해배상">판례: 손해배상</button>
+                <button class="quick-btn" data-type="precedent" data-query="부당해고">판례: 부당해고</button>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>서버 설정</h3>
+                <label for="server-url">에이전트 서버 주소</label>
+                <input type="text" id="server-url" value="" placeholder="현재 서버 (자동)">
+                <button id="health-check" class="health-btn">연결 확인</button>
+                <div id="health-status" class="health-status"></div>
+            </div>
+        </aside>
+
+        <!-- 메인 영역 -->
+        <main class="main">
+            <div class="chat-container" id="chat-container">
+                <!-- 환영 메시지 -->
+                <div class="welcome">
+                    <div class="welcome-icon">&#9878;</div>
+                    <h2>법령정보 AI 챗봇</h2>
+                    <p>자연어로 법령, 판례, 행정규칙을 질문하세요. AI가 알아서 검색하고 답변합니다.</p>
+                    <div class="welcome-examples">
+                        <button class="example-btn" data-msg="민법 제1조 내용이 뭐야?">&#128270; 민법 제1조 내용이 뭐야?</button>
+                        <button class="example-btn" data-msg="부당해고 관련 최신 판례 알려줘">&#128209; 부당해고 관련 최신 판례</button>
+                        <button class="example-btn" data-msg="근로기준법에서 연차휴가 규정 찾아줘">&#128214; 근로기준법 연차휴가 규정</button>
+                        <button class="example-btn" data-msg="음주운전 처벌 기준이 어떻게 돼?">&#128196; 음주운전 처벌 기준</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 입력 영역 -->
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="user-input" placeholder="법률 관련 질문을 자유롭게 입력하세요..." autocomplete="off">
+                    <button id="send-btn" title="전송">&#10148;</button>
+                </div>
+                <div class="input-footer">
+                    <p class="input-hint">AI가 자동으로 적절한 법령/판례를 검색하고 답변합니다</p>
+                    <div id="usage-display" class="usage-display"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 상세보기 모달 -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-title">상세 정보</h2>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
