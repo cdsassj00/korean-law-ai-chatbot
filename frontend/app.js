@@ -235,6 +235,69 @@
     });
   });
 
+  // ─── AI 모드 탭 전환 ───
+  document.querySelectorAll('.mode-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const mode = tab.dataset.mode;
+      $('#claude-settings').style.display = mode === 'claude' ? '' : 'none';
+      $('#ollama-settings').style.display = mode === 'ollama' ? '' : 'none';
+    });
+  });
+
+  // 설정 저장
+  $('#save-settings').addEventListener('click', async () => {
+    const status = $('#settings-status');
+    status.textContent = '저장 중...';
+    status.className = 'health-status';
+
+    const activeTab = document.querySelector('.mode-tab.active');
+    const mode = activeTab?.dataset.mode || 'claude';
+
+    const body = { aiMode: mode };
+    if (mode === 'claude') {
+      const key = $('#anthropic-key').value.trim();
+      if (key) body.anthropicKey = key;
+    } else {
+      body.ollamaModel = $('#ollama-model').value.trim() || 'qwen2.5:7b';
+      body.ollamaUrl = $('#ollama-url').value.trim() || 'http://localhost:11434';
+    }
+
+    try {
+      const res = await fetch(`${AGENT_URL()}/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        const label = data.aiMode === 'ollama' ? `Ollama (${data.ollamaModel})` : 'Claude Haiku 4.5';
+        status.textContent = `저장 완료: ${label}`;
+        status.className = 'health-status ok';
+      }
+    } catch (err) {
+      status.textContent = `저장 실패: ${err.message}`;
+      status.className = 'health-status error';
+    }
+  });
+
+  // 시작 시 서버 설정 로드
+  (async () => {
+    try {
+      const res = await fetch(`${AGENT_URL()}/config`);
+      const cfg = await res.json();
+      // 탭 활성화
+      document.querySelectorAll('.mode-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.mode === cfg.aiMode);
+      });
+      $('#claude-settings').style.display = cfg.aiMode === 'claude' ? '' : 'none';
+      $('#ollama-settings').style.display = cfg.aiMode === 'ollama' ? '' : 'none';
+      if (cfg.ollamaModel) $('#ollama-model').value = cfg.ollamaModel;
+      if (cfg.ollamaUrl) $('#ollama-url').value = cfg.ollamaUrl;
+    } catch {}
+  })();
+
   // 헬스체크
   $('#health-check').addEventListener('click', async () => {
     const status = $('#health-status');
@@ -243,7 +306,8 @@
     try {
       const res = await fetch(`${AGENT_URL()}/health`);
       const data = await res.json();
-      status.textContent = `연결 성공 (도구: ${data.toolCount}개, MCP: ${data.mcpConnected ? '연결됨' : '미연결'})`;
+      const modelLabel = data.aiMode === 'ollama' ? data.model : 'Claude';
+      status.textContent = `연결 성공 (${modelLabel}, 도구 ${data.toolCount}개)`;
       status.className = 'health-status ok';
     } catch (err) {
       status.textContent = `연결 실패: ${err.message}`;

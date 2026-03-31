@@ -29,6 +29,26 @@
             </div>
 
             <div class="sidebar-section">
+                <h3>AI 모델 설정</h3>
+                <div class="mode-tabs">
+                    <button class="mode-tab active" data-mode="claude">Claude API</button>
+                    <button class="mode-tab" data-mode="ollama">Ollama (로컬)</button>
+                </div>
+                <div id="claude-settings" class="mode-panel">
+                    <label for="anthropic-key">Anthropic API 키</label>
+                    <input type="password" id="anthropic-key" placeholder="sk-ant-...">
+                </div>
+                <div id="ollama-settings" class="mode-panel" style="display:none">
+                    <label for="ollama-model">모델명</label>
+                    <input type="text" id="ollama-model" value="qwen2.5:7b" placeholder="qwen2.5:7b">
+                    <label for="ollama-url">Ollama 주소</label>
+                    <input type="text" id="ollama-url" value="http://localhost:11434" placeholder="http://localhost:11434">
+                </div>
+                <button id="save-settings" class="health-btn" style="margin-top:6px">설정 저장</button>
+                <div id="settings-status" class="health-status"></div>
+            </div>
+
+            <div class="sidebar-section">
                 <h3>서버 설정</h3>
                 <label for="server-url">에이전트 서버 주소</label>
                 <input type="text" id="server-url" value="" placeholder="현재 서버 (자동)">

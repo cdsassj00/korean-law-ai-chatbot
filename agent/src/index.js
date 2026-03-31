@@ -70,13 +70,46 @@ app.use(express.json());
 const frontendDir = join(__dirname, '..', '..', 'frontend');
 app.use(express.static(frontendDir));
 
+// 런타임 설정 (프론트엔드에서 변경 가능)
+let runtimeConfig = {
+  aiMode: AI_MODE,
+  anthropicKey: ANTHROPIC_KEY || '',
+  ollamaModel: OLLAMA_MODEL,
+  ollamaUrl: OLLAMA_URL,
+};
+
 // 헬스체크
 app.get('/health', (req, res) => {
   res.json({
     status: 'ok',
     mcpConnected: mcpReady,
     toolCount: claudeTools.length,
+    aiMode: runtimeConfig.aiMode,
+    model: runtimeConfig.aiMode === 'ollama'
+      ? runtimeConfig.ollamaModel
+      : 'Haiku 4.5',
   });
+});
+
+// 설정 조회
+app.get('/config', (req, res) => {
+  res.json({
+    aiMode: runtimeConfig.aiMode,
+    hasAnthropicKey: !!runtimeConfig.anthropicKey && !runtimeConfig.anthropicKey.includes('여기에'),
+    ollamaModel: runtimeConfig.ollamaModel,
+    ollamaUrl: runtimeConfig.ollamaUrl,
+  });
+});
+
+// 설정 변경
+app.post('/config', (req, res) => {
+  const { aiMode, anthropicKey, ollamaModel, ollamaUrl } = req.body;
+  if (aiMode) runtimeConfig.aiMode = aiMode;
+  if (anthropicKey) runtimeConfig.anthropicKey = anthropicKey;
+  if (ollamaModel) runtimeConfig.ollamaModel = ollamaModel;
+  if (ollamaUrl) runtimeConfig.ollamaUrl = ollamaUrl;
+  console.log(`[Agent] 설정 변경: ${runtimeConfig.aiMode} (${runtimeConfig.aiMode === 'ollama' ? runtimeConfig.ollamaModel : 'Haiku 4.5'})`);
+  res.json({ ok: true, ...runtimeConfig, anthropicKey: undefined });
 });
 
 // 메인 채팅 엔드포인트 (SSE 스트리밍)
@@ -108,10 +141,10 @@ app.post('/chat', async (req, res) => {
     // conversationId 전송
     res.write(`event: start\ndata: ${JSON.stringify({ conversationId: conv.id })}\n\n`);
 
-    // 에이전틱 루프 실행 (Claude 또는 Ollama)
-    const agent = AI_MODE === 'ollama'
-      ? new OllamaAgent(mcpClient, claudeTools, { model: OLLAMA_MODEL, ollamaUrl: OLLAMA_URL })
-      : new ClaudeAgent(ANTHROPIC_KEY, mcpClient, claudeTools);
+    // 에이전틱 루프 실행 (런타임 설정에 따라 Claude 또는 Ollama)
+    const agent = runtimeConfig.aiMode === 'ollama'
+      ? new OllamaAgent(mcpClient, claudeTools, { model: runtimeConfig.ollamaModel, ollamaUrl: runtimeConfig.ollamaUrl })
+      : new ClaudeAgent(runtimeConfig.anthropicKey, mcpClient, claudeTools);
     let fullText = '';
 
     for await (const event of agent.chat(messages)) {
