@@ -34,7 +34,24 @@ MCP 서버 (포트 8096)
 
 1. **Node.js 18+** 설치: https://nodejs.org
 2. **Anthropic API 키** 발급: https://console.anthropic.com (유료)
-3. **법제처 OC값** 발급: https://open.law.go.kr (무료, 즉시 발급)
+3. **법제처 OC값 발급** (무료): https://open.law.go.kr
+
+### 법제처 API 키(OC값) 발급 방법
+
+법제처 API를 사용하려면 **OC값**이라는 인증키가 필요합니다. OC값이 곧 API 키입니다.
+
+1. https://open.law.go.kr 회원가입
+2. **OPEN API 신청** 메뉴에서 신청
+3. 신청 시 아래 항목을 입력:
+   - **API인증값(OC)**: 원하는 값 입력 (예: `mylaw`)
+   - **도메인주소**: 본인 도메인이 있으면 입력 (예: `example.com`)
+   - **서버장비의 IP주소**: 현재 PC의 **공인 IP** 입력
+
+> **중요: IP와 도메인에 대해**
+> - 법제처 API는 **등록된 IP 또는 도메인에서만** 호출을 허용합니다.
+> - 공인 IP 확인: 브라우저에서 `https://api.ipify.org` 접속
+> - 다른 장소(카페, 강의장 등)에서 쓰려면 **해당 장소의 공인 IP도 추가 등록** 필요
+> - 도메인을 등록한 경우, MCP 서버에서 `LAW_REFERER=https://본인도메인` 환경변수를 설정하면 IP가 달라도 동작할 수 있습니다 (법제처가 Referer 헤더로 도메인 확인)
 
 ### 설치 순서
 
