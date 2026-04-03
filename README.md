@@ -1,5 +1,7 @@
 # MCP Web Agent — MCP 서버를 웹에서 쓸 수 있게 만드는 JS 클라이언트
 
+> Made by **한국데이터사이언티스트협회**
+
 ## 이게 뭔가요?
 
 MCP(Model Context Protocol) 서버는 보통 **Claude Desktop, VS Code, Cursor 같은 AI 서비스 안에서만** 쓸 수 있습니다. 이 프로젝트는 **JS로 MCP 클라이언트를 직접 구현**해서, MCP 서버를 웹에서 자유롭게 쓸 수 있게 만듭니다.
@@ -276,6 +278,7 @@ MCP_API_KEY=본인OC값
 - MCP 공식 문서: [modelcontextprotocol.io](https://modelcontextprotocol.io)
 - [MCP란 무엇인가 — 솔직한 정리](MCP_설명글.md)
 - [시스템 아키텍처 상세](상세설명자료.md)
+- [MCP 기반 AI 서비스 구축 교육 커리큘럼](교육커리큘럼.md)
 
 ---
 
