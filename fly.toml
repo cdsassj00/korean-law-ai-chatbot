@@ -1,6 +1,6 @@
 # Fly.io 앱 설정 — Korean Law MCP (HTTP / Streamable)
-# 배포: cd deploy && fly launch --no-deploy --copy-config && fly deploy
-# 비밀:  fly secrets set LAW_OC=본인OC값
+# 배포 가이드: deploy/README.md
+# 시크릿:  fly secrets set LAW_OC=본인OC값 -a korean-law-mcp-clone
 # ChatGPT URL: https://korean-law-mcp-clone.fly.dev/mcp
 
 app = 'korean-law-mcp-clone'

@@ -7,13 +7,8 @@ on:
         description: "Fly secret 으로 LAW_OC 동기화 (GitHub LAW_OC secret 필요)"
         type: boolean
         default: true
-  push:
-    branches:
-      - claude/deploy-mcp-flyio-Chlai
-      - main
-    paths:
-      - "deploy/**"
-      - ".github/workflows/deploy-mcp.yml"
+  # Fly.io 자체 GitHub 연동을 쓸 때 이중 배포 방지를 위해 push 트리거는 비활성화.
+  # 수동 실행만 가능 (workflow_dispatch).
 
 concurrency:
   group: fly-deploy-korean-law-mcp-clone
@@ -60,7 +55,6 @@ jobs:
           echo "LAW_OC staged. Will be applied on next deploy."
 
       - name: Deploy
-        working-directory: deploy
         run: flyctl deploy --remote-only -a "$FLY_APP"
 
       - name: Health check
