@@ -1,0 +1,78 @@
+name: Deploy Korean Law MCP to Fly.io
+
+on:
+  workflow_dispatch:
+    inputs:
+      sync_law_oc:
+        description: "Fly secret 으로 LAW_OC 동기화 (GitHub LAW_OC secret 필요)"
+        type: boolean
+        default: true
+  push:
+    branches:
+      - claude/deploy-mcp-flyio-Chlai
+      - main
+    paths:
+      - "deploy/**"
+      - ".github/workflows/deploy-mcp.yml"
+
+concurrency:
+  group: fly-deploy-korean-law-mcp-clone
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      FLY_APP: korean-law-mcp-clone
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate FLY_API_TOKEN secret
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "::error::FLY_API_TOKEN repository secret 이 설정되지 않았습니다."
+            exit 1
+          fi
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Ensure Fly app exists
+        run: |
+          if ! flyctl status -a "$FLY_APP" >/dev/null 2>&1; then
+            echo "App $FLY_APP not found — creating."
+            flyctl apps create "$FLY_APP"
+          else
+            echo "App $FLY_APP already exists."
+          fi
+
+      - name: Sync LAW_OC secret to Fly
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.sync_law_oc }}
+        env:
+          LAW_OC: ${{ secrets.LAW_OC }}
+        run: |
+          if [ -z "$LAW_OC" ]; then
+            echo "::warning::LAW_OC GitHub secret 미설정 — Fly secret 동기화 스킵."
+            exit 0
+          fi
+          flyctl secrets set "LAW_OC=$LAW_OC" -a "$FLY_APP" --stage
+          echo "LAW_OC staged. Will be applied on next deploy."
+
+      - name: Deploy
+        working-directory: deploy
+        run: flyctl deploy --remote-only -a "$FLY_APP"
+
+      - name: Health check
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "https://${FLY_APP}.fly.dev/health" >/dev/null; then
+              echo "Health OK"
+              curl -s "https://${FLY_APP}.fly.dev/health"
+              exit 0
+            fi
+            echo "Health not ready (attempt $i) — retry in 5s"
+            sleep 5
+          done
+          echo "::error::Health check failed after 30s"
+          exit 1
