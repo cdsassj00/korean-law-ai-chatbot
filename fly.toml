@@ -1,0 +1,37 @@
+# Fly.io 앱 설정 — Korean Law MCP (HTTP / Streamable)
+# 배포 가이드: deploy/README.md
+# 시크릿:  fly secrets set LAW_OC=본인OC값 -a korean-law-mcp-clone
+# ChatGPT URL: https://korean-law-mcp-clone.fly.dev/mcp
+
+app = 'korean-law-mcp-clone'
+primary_region = 'nrt'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[env]
+  NODE_ENV = 'production'
+  PORT = '3000'
+  # ChatGPT 트래픽 여유 — IP당 분당 요청 제한
+  RATE_LIMIT_RPM = '300'
+  # ChatGPT 도메인 한정하려면 'https://chatgpt.com' 등으로 변경
+  CORS_ORIGIN = '*'
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = 'suspend'
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '10s'
+    method = 'GET'
+    path = '/health'
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1

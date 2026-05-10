@@ -1,0 +1,4 @@
+# Dockerfile은 외부 레포(chrisryugj/korean-law-mcp)를 git clone 해서 빌드하므로
+# 이 레포의 파일은 빌드 컨텍스트에 필요 없음.
+*
+!Dockerfile
